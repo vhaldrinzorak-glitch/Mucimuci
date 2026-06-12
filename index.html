@@ -74,7 +74,6 @@
             color: rgba(255, 0, 50, 0.7);
             font-size: 20px;
             pointer-events: none;
-            animation: subir eixos 4s linear infinite;
             bottom: -50px;
         }
 
@@ -87,6 +86,17 @@
         @keyframes flutuar {
             from { transform: translateY(0px); }
             to { transform: translateY(-10px); }
+        }
+
+        @keyframes subir {
+            from {
+                transform: translateY(0px);
+                opacity: 1;
+            }
+            to {
+                transform: translateY(-110vh) rotate(360deg);
+                opacity: 0;
+            }
         }
 
         /* Classe utilitária para ocultar elementos na transição */
@@ -158,14 +168,9 @@
                 particula.style.left = `${Math.random() * 100}vw`;
                 
                 const duracao = Math.random() * 3 + 3; 
-                particula.style.transition = `transform ${duracao}s linear, opacity ${duracao}s ease`;
+                particula.style.animation = `subir ${duracao}s linear forwards`;
                 
                 container.appendChild(particula);
-
-                setTimeout(() => {
-                    particula.style.transform = `translateY(-110vh) rotate(${Math.random() * 360}deg)`;
-                    particula.style.opacity = '0';
-                }, 50);
 
                 setTimeout(() => {
                     particula.remove();
