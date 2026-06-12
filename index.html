@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coração</title>
+    <style>
+        /* Garante o fundo 100% preto infinito na tela do celular */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000 !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent; 
+            -webkit-touch-callout: none;
+            user-select: none;
+        }
+
+        /* Container para as partículas de fundo */
+        #container-particulas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        /* Elemento principal (Botão/Coração/Frase) */
+        .elemento-interativo {
+            background: none;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            transition: opacity 0.8s ease, transform 0.2s;
+            opacity: 1;
+            z-index: 2; /* Fica por cima das partículas */
+        }
+
+        /* Texto inicial "Clique Aqui" */
+        .botao-clique {
+            font-size: 28px;
+            color: #ffffff;
+        }
+
+        /* Estilo do Coração Gigante */
+        .coracao {
+            font-size: 180px;
+            color: #ff0000;
+            text-shadow: 0 0 40px rgba(255, 0, 0, 0.7); 
+            animation: bater 0.6s infinite alternate ease-in-out;
+        }
+
+        /* Estilo da Frase Final - Agora em Vermelho */
+        .frase-final {
+            font-size: 36px;
+            color: #ff0000; /* Alterado para vermelho */
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(255, 0, 0, 0.6); /* Brilho também em vermelho */
+            animation: flutuar 3s infinite alternate ease-in-out;
+        }
+
+        /* Estilo de cada partícula de coração */
+        .particula {
+            position: absolute;
+            color: rgba(255, 0, 50, 0.7);
+            font-size: 20px;
+            pointer-events: none;
+            animation: subir eixos 4s linear infinite;
+            bottom: -50px;
+        }
+
+        /* Animações */
+        @keyframes bater {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+
+        @keyframes flutuar {
+            from { transform: translateY(0px); }
+            to { transform: translateY(-10px); }
+        }
+
+        /* Classe utilitária para ocultar elementos na transição */
+        .escondido {
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="container-particulas"></div>
+    <button id="telaInterativa" class="elemento-interativo botao-clique" onclick="gerenciarClique()">Clique Aqui</button>
+
+    <script>
+        let estado = 0; // 0 = Texto Inicial, 1 = Coração, 2 = Frase
+        let intervaloSom;
+        let audioCtx;
+
+        // Função para simular a batida do coração gerando frequências sonoras graves
+        function tocarBatida(velocidade = 600) {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            function batida() {
+                gerarTom(80, 0.1);
+                setTimeout(() => {
+                    gerarTom(75, 0.12);
+                }, 150);
+            }
+
+            batida();
+            intervaloSom = setInterval(batida, velocidade);
+        }
+
+        function gerarTom(frequencia, duracao) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(frequencia, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duracao);
+            
+            gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duracao);
+            
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            osc.start();
+            osc.stop(audioCtx.currentTime + duracao);
+        }
+
+        // Função que cria o efeito de chuva/partículas de corações subindo
+        function iniciarParticulas() {
+            const container = document.getElementById('container-particulas');
+            
+            setInterval(() => {
+                const particula = document.createElement('div');
+                particula.innerHTML = '&hearts;';
+                particula.classList.add('particula');
+                
+                const tamanho = Math.random() * 20 + 10; 
+                particula.style.fontSize = `${tamanho}px`;
+                particula.style.left = `${Math.random() * 100}vw`;
+                
+                const duracao = Math.random() * 3 + 3; 
+                particula.style.transition = `transform ${duracao}s linear, opacity ${duracao}s ease`;
+                
+                container.appendChild(particula);
+
+                setTimeout(() => {
+                    particula.style.transform = `translateY(-110vh) rotate(${Math.random() * 360}deg)`;
+                    particula.style.opacity = '0';
+                }, 50);
+
+                setTimeout(() => {
+                    particula.remove();
+                }, duracao * 1000);
+
+            }, 200); 
+        }
+
+        function gerenciarClique() {
+            const elemento = document.getElementById('telaInterativa');
+
+            if (estado === 0) {
+                estado = 1;
+                elemento.classList.remove('botao-clique');
+                elemento.classList.add('coracao');
+                elemento.innerHTML = '&hearts;';
+                
+                tocarBatida(700);
+            } 
+            else if (estado === 1) {
+                elemento.style.pointerEvents = 'none'; 
+                
+                clearInterval(intervaloSom);
+                tocarBatida(300); 
+                
+                elemento.classList.add('escondido');
+
+                setTimeout(() => {
+                    clearInterval(intervaloSom);
+                    if(audioCtx) audioCtx.close();
+
+                    elemento.classList.remove('coracao', 'escondido');
+                    elemento.classList.add('frase-final');
+                    elemento.innerHTML = 'Eu te amo';
+                    
+                    elemento.style.pointerEvents = 'auto';
+                    estado = 2;
+
+                    iniciarParticulas();
+                }, 800); 
+            }
+        }
+    </script>
+
+</body>
+</html>
